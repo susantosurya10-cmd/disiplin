@@ -13,8 +13,36 @@ import { addDays, formatShortDate, getPastDateKeys, getTodayKey } from './dateUt
 export const AUTH_USERNAME = 'surya';
 export const AUTH_PASSWORD = 'sukses';
 
+export interface AuthAccount {
+  username: string;
+  password: string;
+  displayName: string;
+  initial: string;
+}
+
+export const AUTH_ACCOUNTS: AuthAccount[] = [
+  { username: 'surya', password: 'sukses', displayName: 'Surya', initial: 'S' },
+  { username: 'testing', password: 'testing', displayName: 'Testing', initial: 'T' },
+];
+
+export function authenticateUser(
+  username: string,
+  password: string
+): Omit<AuthAccount, 'password'> | null {
+  const normalized = username.trim().toLowerCase();
+  const matched = AUTH_ACCOUNTS.find(
+    (acc) => acc.username === normalized && acc.password === password
+  );
+  if (!matched) return null;
+  return {
+    username: matched.username,
+    displayName: matched.displayName,
+    initial: matched.initial,
+  };
+}
+
 export function validateCredentials(username: string, password: string): boolean {
-  return username.trim().toLowerCase() === AUTH_USERNAME && password === AUTH_PASSWORD;
+  return authenticateUser(username, password) !== null;
 }
 
 export function validateActivityInput(input: ActivityInput): string | null {

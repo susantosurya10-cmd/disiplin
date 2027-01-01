@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  authenticateUser,
   computeActivityStats,
   computeAverageRate,
   computeBestStreak,
@@ -20,12 +21,27 @@ import {
 } from './habitLogic';
 import { addDays, getPastDateKeys } from './dateUtils';
 
-test('validateCredentials accepts surya / sukses and rejects invalid input', () => {
+test('validateCredentials and authenticateUser accept surya/sukses and testing/testing', () => {
   assert.equal(validateCredentials('surya', 'sukses'), true);
   assert.equal(validateCredentials(' Surya ', 'sukses'), true);
   assert.equal(validateCredentials('SURYA', 'sukses'), true);
+  assert.equal(validateCredentials('testing', 'testing'), true);
+  assert.equal(validateCredentials(' Testing ', 'testing'), true);
+  assert.equal(validateCredentials('TESTING', 'testing'), true);
+  assert.deepEqual(authenticateUser('testing', 'testing'), {
+    username: 'testing',
+    displayName: 'Testing',
+    initial: 'T',
+  });
+  assert.deepEqual(authenticateUser('surya', 'sukses'), {
+    username: 'surya',
+    displayName: 'Surya',
+    initial: 'S',
+  });
+  assert.equal(authenticateUser('testing', 'salah'), null);
   assert.equal(validateCredentials('surya', 'Sukses'), false);
-  assert.equal(validateCredentials('surya', 'salah'), false);
+  assert.equal(validateCredentials('surya', 'testing'), false);
+  assert.equal(validateCredentials('testing', 'sukses'), false);
   assert.equal(validateCredentials('user', 'sukses'), false);
   assert.equal(validateCredentials('', ''), false);
 });

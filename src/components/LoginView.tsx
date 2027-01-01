@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
-import { validateCredentials } from '../utils/habitLogic';
+import { authenticateUser } from '../utils/habitLogic';
+import type { SessionUser } from '../utils/storage';
 import sanctuaryImage from '../assets/images/login_focus_sanctuary_1798785425606.jpg';
 
 const SANCTUARY_IMAGE = sanctuaryImage;
 
 interface LoginViewProps {
-  onSuccess: () => void;
+  onSuccess: (user: SessionUser) => void;
 }
 
 export function LoginView({ onSuccess }: LoginViewProps) {
@@ -26,7 +27,8 @@ export function LoginView({ onSuccess }: LoginViewProps) {
       return;
     }
 
-    if (!validateCredentials(username, password)) {
+    const user = authenticateUser(username, password);
+    if (!user) {
       setError('Username atau kata sandi tidak sesuai. Silakan coba lagi.');
       setShakeKey((k) => k + 1);
       return;
@@ -35,7 +37,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
     setError(null);
     setIsExiting(true);
     window.setTimeout(() => {
-      onSuccess();
+      onSuccess(user);
     }, 420);
   }
 

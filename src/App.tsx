@@ -28,16 +28,19 @@ import {
   updateWorkspace,
 } from './utils/habitLogic';
 import {
-  loadAuthSession,
+  loadAuthUser,
   loadTrackerState,
   saveAuthSession,
   saveTrackerState,
+  type SessionUser,
 } from './utils/storage';
 
 export default function App() {
   const todayKey = useMemo(() => getTodayKey(), []);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => loadAuthSession());
-  const [state, setState] = useState<TrackerState>(() => loadTrackerState());
+  const [currentUser, setCurrentUser] = useState<SessionUser | null>(() => loadAuthUser());
+  const [state, setState] = useState<TrackerState>(() =>
+    loadTrackerState(loadAuthUser()?.username)
+  );
   const [activeView, setActiveView] = useState<ViewId>('hari-ini');
   const [selectedDate, setSelectedDate] = useState<string>(todayKey);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -67,15 +70,16 @@ export default function App() {
 
   // Persist tracker state to localStorage whenever it changes
   useEffect(() => {
-    saveTrackerState(state);
-  }, [state]);
+    if (!currentUser) return;
+    saveTrackerState(state, currentUser.username);
+  }, [state, currentUser]);
 
   // Keep document title synchronized with custom workspace title
   useEffect(() => {
-    document.title = isAuthenticated
+    document.title = currentUser
       ? `${state.workspace.title} — Konsistensi Harian`
       : 'Ritme — Masuk';
-  }, [isAuthenticated, state.workspace.title]);
+  }, [currentUser, state.workspace.title]);
 
   // Close open dialogs on Escape
   useEffect(() => {
@@ -96,17 +100,18 @@ export default function App() {
     [state, todayKey]
   );
 
-  function handleLoginSuccess() {
-    saveAuthSession(true);
-    setIsAuthenticated(true);
+  function handleLoginSuccess(user: SessionUser) {
+    saveAuthSession(user);
+    setCurrentUser(user);
+    setState(loadTrackerState(user.username));
     setActiveView('hari-ini');
     setSelectedDate(todayKey);
-    showToast('Selamat datang kembali, Surya.', 'success');
+    showToast(`Selamat datang kembali, ${user.displayName}.`, 'success');
   }
 
   function handleLogout() {
-    saveAuthSession(false);
-    setIsAuthenticated(false);
+    saveAuthSession(null);
+    setCurrentUser(null);
     setMobileMenuOpen(false);
   }
 
@@ -154,7 +159,7 @@ export default function App() {
     showToast('Data berhasil dikembalikan ke contoh awal.', 'success');
   }
 
-  if (!isAuthenticated) {
+  if (!currentUser) {
     return (
       <>
         <LoginView onSuccess={handleLoginSuccess} />
@@ -168,6 +173,8 @@ export default function App() {
       <Sidebar
         workspaceTitle={state.workspace.title}
         activeView={activeView}
+        userName={currentUser.displayName}
+        userInitial={currentUser.initial}
         onSelectView={setActiveView}
         onLogout={handleLogout}
         mobileOpen={mobileMenuOpen}

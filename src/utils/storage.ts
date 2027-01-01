@@ -1,24 +1,39 @@
 import type { TrackerState } from '../types/habit';
-import { createInitialState, parseImportedState } from './habitLogic';
+import { AUTH_ACCOUNTS, createInitialState, parseImportedState } from './habitLogic';
 
 export const STATE_STORAGE_KEY = 'ritme_harian_state_v1';
 export const AUTH_STORAGE_KEY = 'ritme_harian_auth_v1';
+export const AUTH_USER_STORAGE_KEY = 'ritme_harian_auth_user_v1';
 
-export function loadTrackerState(): TrackerState {
+export interface SessionUser {
+  username: string;
+  displayName: string;
+  initial: string;
+}
+
+function getStateStorageKey(username?: string): string {
+  if (!username || username === 'surya') {
+    return STATE_STORAGE_KEY;
+  }
+  return `ritme_harian_state_${username}_v1`;
+}
+
+export function loadTrackerState(username?: string): TrackerState {
   if (typeof window === 'undefined') {
     return createInitialState();
   }
+  const key = getStateStorageKey(username);
   try {
-    const raw = window.localStorage.getItem(STATE_STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) {
       const initial = createInitialState();
-      window.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(initial));
+      window.localStorage.setItem(key, JSON.stringify(initial));
       return initial;
     }
     const parsed = parseImportedState(raw);
     if (!parsed) {
       const initial = createInitialState();
-      window.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(initial));
+      window.localStorage.setItem(key, JSON.stringify(initial));
       return initial;
     }
     return parsed;
@@ -27,35 +42,55 @@ export function loadTrackerState(): TrackerState {
   }
 }
 
-export function saveTrackerState(state: TrackerState): void {
+export function saveTrackerState(state: TrackerState, username?: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(getStateStorageKey(username), JSON.stringify(state));
   } catch {
     // Storage quota full or restricted environment
   }
 }
 
-export function loadAuthSession(): boolean {
-  if (typeof window === 'undefined') return false;
+export function loadAuthUser(): SessionUser | null {
+  if (typeof window === 'undefined') return null;
   try {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') {
-      return true;
+      const defaultAcc = AUTH_ACCOUNTS[0];
+      return {
+        username: defaultAcc.username,
+        displayName: defaultAcc.displayName,
+        initial: defaultAcc.initial,
+      };
     }
-    return window.localStorage.getItem(AUTH_STORAGE_KEY) === 'authenticated';
+    const isAuthed = window.localStorage.getItem(AUTH_STORAGE_KEY) === 'authenticated';
+    if (!isAuthed) return null;
+
+    const storedUsername = window.localStorage.getItem(AUTH_USER_STORAGE_KEY) || 'surya';
+    const matched = AUTH_ACCOUNTS.find((acc) => acc.username === storedUsername) ?? AUTH_ACCOUNTS[0];
+    return {
+      username: matched.username,
+      displayName: matched.displayName,
+      initial: matched.initial,
+    };
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function saveAuthSession(isAuthenticated: boolean): void {
+export function loadAuthSession(): boolean {
+  return loadAuthUser() !== null;
+}
+
+export function saveAuthSession(user: SessionUser | null): void {
   if (typeof window === 'undefined') return;
   try {
-    if (isAuthenticated) {
+    if (user) {
       window.localStorage.setItem(AUTH_STORAGE_KEY, 'authenticated');
+      window.localStorage.setItem(AUTH_USER_STORAGE_KEY, user.username);
     } else {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.localStorage.removeItem(AUTH_USER_STORAGE_KEY);
     }
   } catch {
     // Ignore storage error

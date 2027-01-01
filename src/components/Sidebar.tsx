@@ -13,6 +13,8 @@ import type { ViewId } from '../types/habit';
 interface SidebarProps {
   workspaceTitle: string;
   activeView: ViewId;
+  userName: string;
+  userInitial: string;
   onSelectView: (view: ViewId) => void;
   onLogout: () => void;
   mobileOpen: boolean;
@@ -32,6 +34,8 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
 export function Sidebar({
   workspaceTitle,
   activeView,
+  userName,
+  userInitial,
   onSelectView,
   onLogout,
   mobileOpen,
@@ -114,10 +118,10 @@ export function Sidebar({
               aria-hidden="true"
               className="h-8 w-8 rounded-full bg-[#1B212A] border border-[#2A3240] text-[#E5E9F0] flex items-center justify-center text-xs font-semibold shrink-0"
             >
-              S
+              {userInitial}
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[#F1F3F5] truncate">Surya</p>
+              <p className="text-sm font-medium text-[#F1F3F5] truncate">{userName}</p>
               <p className="text-xs text-[#7E8796] truncate">Penyimpanan lokal</p>
             </div>
           </div>
