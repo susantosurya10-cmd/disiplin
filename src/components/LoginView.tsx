@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
 import { validateCredentials } from '../utils/habitLogic';
+import sanctuaryImage from '../assets/images/login_focus_sanctuary_1798785425606.jpg';
 
-const SANCTUARY_IMAGE = '/src/assets/images/login_focus_sanctuary_1798785425606.jpg';
+const SANCTUARY_IMAGE = sanctuaryImage;
 
 interface LoginViewProps {
   onSuccess: () => void;
