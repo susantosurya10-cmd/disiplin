@@ -1,0 +1,6 @@
+{
+  "name": "Ritme — Konsistensi Harian",
+  "description": "Aplikasi pelacak konsistensi kegiatan harian dengan checklist interaktif, tujuan jelas, grafik pencapaian, dan penyimpanan lokal pribadi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
